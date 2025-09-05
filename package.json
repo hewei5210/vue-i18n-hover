@@ -1,0 +1,50 @@
+{
+  "name": "vue-i18n-hover",
+  "displayName": "vue-i18n-hover",
+  "publisher": "hewei",
+  "icon": "images/logo2.png",
+  "description": "vue-i18n前端国际化项目代码悬浮提示中文",
+  "version": "0.0.3",
+  "engines": {
+    "vscode": "^1.93.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onLanguage:vue",
+    "onLanguage:javascript"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "configuration": {
+      "title": "Vue i18n Hover",
+      "properties": {
+        "vueI18nHover.localePath": {
+          "type": "string",
+          "default": "./src/i18n/lang/common",
+          "description": "Path to the locale files"
+        },
+        "vueI18nHover.primaryLang": {
+          "type": "string",
+          "default": "zh-CN",
+          "description": "Primary language to display translations"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "pretest": "yarn run lint",
+    "test": "vscode-test"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "20.x",
+    "@types/vscode": "^1.93.0",
+    "@vscode/test-cli": "^0.0.10",
+    "@vscode/test-electron": "^2.4.1",
+    "eslint": "^9.19.0"
+  },
+  "license": "MIT"
+}
