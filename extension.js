@@ -47,35 +47,64 @@ function activate(context) {
           const i18nKey = closestMatch[1];
           const workspace = vscode.workspace.getWorkspaceFolder(document.uri);
 
-          // 获取语言文件路径
-          const config = vscode.workspace.getConfiguration('vueI18nHover');
-          const primaryLang = config.get('primaryLang') || 'zh-CN';
-          const localePath = path.join(
-            workspace?.uri.fsPath || '',
-            'src/i18n/lang',
-            `${primaryLang}.json`
-          );
-
-          // 检查文件是否存在
-          if (!fs.existsSync(localePath)) {
-            return new vscode.Hover(`语言文件不存在：${localePath}`);
+          // 获取工作区路径
+          const workspacePath = workspace?.uri.fsPath || '';
+          const langDir = path.join(workspacePath, 'src/i18n/lang');
+          
+          // 定义支持的语言
+          const languages = [
+            { code: 'zh-CN', name: '简体中文', flag: '🇨🇳' },
+            { code: 'en-US', name: 'English', flag: '🇺🇸' },
+            { code: 'zh-HK', name: '繁體中文', flag: '🇭🇰' }
+          ];
+          
+          // 读取所有语言文件
+          const translations = {};
+          let hasAnyTranslation = false;
+          
+          for (const lang of languages) {
+            const langPath = path.join(langDir, `${lang.code}.json`);
+            try {
+              if (fs.existsSync(langPath)) {
+                const langData = JSON.parse(fs.readFileSync(langPath, 'utf-8'));
+                if (langData && langData[i18nKey]) {
+                  translations[lang.code] = {
+                    text: langData[i18nKey],
+                    name: lang.name,
+                    flag: lang.flag
+                  };
+                  hasAnyTranslation = true;
+                }
+              }
+            } catch (err) {
+              console.error(`Error reading ${lang.code} file:`, err);
+            }
           }
-
-          // 读取语言文件
-          const localeData = JSON.parse(fs.readFileSync(localePath, 'utf-8'));
-
-          // 检查 localeData 是否存在
-          if (!localeData) {
-            return new vscode.Hover('语言文件为空或格式错误');
+          
+          // 如果没有找到任何翻译
+          if (!hasAnyTranslation) {
+            return new vscode.Hover(`❌ **未找到翻译**\n\n**Key**: \`${i18nKey}\`\n\n请检查语言文件是否存在且包含该key。`);
           }
-
-          // 检查 key 是否存在
-          const translation = localeData[i18nKey];
-          if (!translation) {
-            return new vscode.Hover(`未找到翻译：${i18nKey}`);
+          
+          // 构建美观的提示内容
+          let hoverContent = `🌐 **i18n 翻译**\n\n`;
+          hoverContent += `**Key**: \`${i18nKey}\`\n\n`;
+          hoverContent += `---\n\n`;
+          
+          // 按顺序显示翻译
+          for (const lang of languages) {
+            if (translations[lang.code]) {
+              const translation = translations[lang.code];
+              hoverContent += `${translation.flag} **${translation.name}**\n`;
+              hoverContent += `\`\`\`\n${translation.text}\n\`\`\`\n\n`;
+            }
           }
-
-          return new vscode.Hover(`**i18n翻译**：\n\n${translation}`);
+          
+          // 添加分隔线
+          hoverContent += `---\n`;
+          hoverContent += `💡 *悬停查看多语言翻译*`;
+          
+          return new vscode.Hover(hoverContent);
         } catch (err) {
           console.error('Error in provideHover:', err);
           return new vscode.Hover('无法加载语言文件');
