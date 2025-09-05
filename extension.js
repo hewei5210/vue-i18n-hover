@@ -100,10 +100,6 @@ function activate(context) {
             }
           }
           
-          // 添加分隔线
-          hoverContent += `---\n`;
-          hoverContent += `💡 *悬停查看多语言翻译*`;
-          
           return new vscode.Hover(hoverContent);
         } catch (err) {
           console.error('Error in provideHover:', err);
