@@ -4,7 +4,7 @@
   "publisher": "hewei",
   "icon": "images/logo2.png",
   "description": "vue-i18n前端国际化项目代码悬浮提示中文",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "engines": {
     "vscode": "^1.93.0"
   },
@@ -22,8 +22,8 @@
       "properties": {
         "vueI18nHover.localePath": {
           "type": "string",
-          "default": "./src/i18n/lang/common",
-          "description": "Path to the locale files"
+          "default": "./src/i18n/lang",
+          "description": "Path to the locale files directory"
         },
         "vueI18nHover.primaryLang": {
           "type": "string",
