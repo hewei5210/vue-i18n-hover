@@ -15,8 +15,8 @@ function activate(context) {
           // 获取当前代码行
           const lineText = document.lineAt(position).text;
 
-          // 匹配 $t('key') 格式，支持一行多个匹配
-          const i18nPattern = /\$t\(['"](.+?)['"]\)/g;
+          // 匹配 ccfe-xxxxxxxxx 格式，其中x为0-9的数字，且有9位
+          const i18nPattern = /ccfe-\d{9}/g;
           const matches = [...lineText.matchAll(i18nPattern)];
 
           if (!matches || matches.length === 0) return null;
@@ -44,7 +44,7 @@ function activate(context) {
 
           if (!closestMatch) return null;
 
-          const i18nKey = closestMatch[1];
+          const i18nKey = closestMatch[0];
           const workspace = vscode.workspace.getWorkspaceFolder(document.uri);
 
           // 获取工作区路径
@@ -99,6 +99,10 @@ function activate(context) {
               hoverContent += `\`\`\`\n${translation.text}\n\`\`\`\n\n`;
             }
           }
+          
+          // 添加分隔线
+          hoverContent += `---\n`;
+          hoverContent += `💡 *悬停查看多语言翻译*`;
           
           return new vscode.Hover(hoverContent);
         } catch (err) {
