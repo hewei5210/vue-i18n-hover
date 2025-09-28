@@ -49,7 +49,36 @@ function activate(context) {
 
           // 获取工作区路径
           const workspacePath = workspace?.uri.fsPath || '';
-          const langDir = path.join(workspacePath, 'src/i18n/lang');
+          
+          // 尝试多个可能的语言文件路径
+          const possiblePaths = [
+            // 当前文件所在目录的i18n路径
+            path.join(path.dirname(document.uri.fsPath), 'src/i18n/lang'),
+            // 当前文件所在目录的父目录的i18n路径
+            path.join(path.dirname(path.dirname(document.uri.fsPath)), 'src/i18n/lang'),
+            // 工作区根目录的i18n路径
+            path.join(workspacePath, 'src/i18n/lang'),
+            // 子项目manage的i18n路径
+            path.join(workspacePath, 'manage/src/i18n/lang'),
+            // 其他常见子项目路径
+            path.join(workspacePath, 'frontend/src/i18n/lang'),
+            path.join(workspacePath, 'web/src/i18n/lang'),
+            path.join(workspacePath, 'client/src/i18n/lang')
+          ];
+          
+          // 找到第一个存在的语言文件目录
+          let langDir = null;
+          for (const possiblePath of possiblePaths) {
+            if (fs.existsSync(possiblePath)) {
+              langDir = possiblePath;
+              break;
+            }
+          }
+          
+          // 如果没找到任何路径，使用默认路径
+          if (!langDir) {
+            langDir = path.join(workspacePath, 'src/i18n/lang');
+          }
           
           // 定义支持的语言
           const languages = [
@@ -83,7 +112,7 @@ function activate(context) {
           
           // 如果没有找到任何翻译
           if (!hasAnyTranslation) {
-            return new vscode.Hover(`❌ **未找到翻译**\n\n**Key**: \`${i18nKey}\`\n\n请检查语言文件是否存在且包含该key。`);
+            return new vscode.Hover(`❌ **未找到翻译**\n\n**Key**: \`${i18nKey}\`\n\n**搜索路径**: \`${langDir}\`\n\n请检查语言文件是否存在且包含该key。`);
           }
           
           // 构建美观的提示内容
